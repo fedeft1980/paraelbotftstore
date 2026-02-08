@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Consulta Netflix</title>
+
+<style>
+
+body{
+  font-family: Arial;
+  background:
+    linear-gradient(rgba(0,0,0,0.9),rgba(0,0,0,0.9)),
+    url("logo.jpeg");
+  background-size:300px;
+  background-repeat:no-repeat;
+  background-position:center top;
+  background-attachment:fixed;
+
+  color:#fff;
+  text-align:center;
+  padding:40px;
+}
+
+#logo{
+  width:160px;
+  margin:20px auto;
+  display:block;
+}
+
+input,button{
+  padding:12px;
+  width:260px;
+  margin:5px;
+  border-radius:5px;
+  border:0;
+}
+
+button{
+  background:red;
+  color:white;
+  cursor:pointer;
+}
+
+#resultado{
+  margin-top:20px;
+  font-size:18px;
+}
+
+.card{
+  background:#000000cc;
+  max-width:420px;
+  margin:auto;
+  padding:25px;
+  border-radius:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<img src="logo.jpeg" id="logo">
+
+<div class="card">
+
+<h2>Buscar Código Netflix</h2>
+
+<input type="email" id="correo" placeholder="Correo Netflix">
+<br>
+
+<button onclick="buscar()">Buscar</button>
+
+<div id="resultado"></div>
+
+</div>
+
+<script>
+
+const API = "https://polished-block-08fd.federicoftorres.workers.dev/";
+
+async function buscar(){
+
+  let mail = document.getElementById("correo").value
+              .trim()
+              .toLowerCase();
+
+  if(mail === ""){
+    alert("Ingresá un correo");
+    return;
+  }
+
+  const resBox = document.getElementById("resultado");
+  resBox.innerHTML = "Buscando...";
+
+  try{
+
+    const res = await fetch(API, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ correo: mail })
+    });
+
+    let texto = await res.text();
+    texto = texto.trim();
+
+    // Si viene como JSON
+    if(texto.startsWith("{")){
+      const obj = JSON.parse(texto);
+      texto = obj.correo || "NO";
+    }
+
+    if(texto === "NO"){
+      resBox.innerText = "No encontrado";
+      return;
+    }
+
+    let html = `
+
+      <p><b>Correo del bot:</b><br>
+      <span style="color:#00ff99;font-size:20px">${texto}</span>
+      </p>
+
+      <hr>
+
+      <p>
+      👉 Copiá el correo<br>
+      👉 Entrá a <a href="https://yopmail.com" target="_blank">yopmail.com</a><br>
+      👉 Pegá y tocá la flecha
+      </p>
+
+      <p>
+      <a href="https://yopmail.com" target="_blank"
+      style="color:#00ff99;font-weight:bold">
+      🔗 Abrir Yopmail
+      </a>
+      </p>
+    `;
+
+    if(texto === "bruffamohobeu-6069@yopmail.com"){
+
+      html += `
+      <hr>
+      <p style="color:#00ff99">
+      ✅ Si queres pasaselo al cliente final para que lo haga el:<br>
+      <a href="https://tucodigoencasa.com" target="_blank">
+      tucodigoencasa.com
+      </a>
+      </p>`;
+    }
+
+    resBox.innerHTML = html;
+
+  }catch(e){
+
+    console.error(e);
+    resBox.innerText = "Error conectando al servidor";
+
+  }
+}
+
+</script>
+
+</body>
+</html>
